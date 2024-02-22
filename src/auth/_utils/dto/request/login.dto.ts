@@ -1,12 +1,12 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsEmail, IsString } from 'class-validator';
+import { IsEmail } from 'class-validator';
+import StrongPasswordDecorator from '../../../../_utils/decorators/strong-password.decorator';
 
 export class LoginDto {
-  @ApiProperty({ example: 'fcartozo@dev-id.fr' })
+  @ApiProperty({ example: 'atiteux@dev-id.fr' })
   @IsEmail()
   email: string;
 
-  @ApiProperty()
-  @IsString()
+  @StrongPasswordDecorator()
   password: string;
 }

@@ -17,8 +17,7 @@ export class JwtAuthGuard extends AuthGuard('jwt') {
       if (!roles || !roles.length) return x;
       const request = context.switchToHttp().getRequest();
       const user: UserDocument = request.user;
-      if (!roles.includes(user.role)) return false;
-      return x;
+      return roles.includes(user.role);
     });
   }
 

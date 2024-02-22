@@ -7,32 +7,31 @@ import { CreateUserDto } from './_utils/dto/request/create-user.dto';
 
 @Injectable()
 export class UsersRepository {
+  private readonly orFailNotFound = new NotFoundException('User not found');
+
   constructor(@InjectModel(User.name) private model: Model<UserDocument>) {}
 
-  private orThrow<T>(x: T | null | undefined): T {
-    if (!x) throw new NotFoundException(`USER_NOT_FOUND`);
-    return x;
-  }
+  findOneById = (id: string) => this.model.findById(id).exec();
 
-  findOneById = (id: string) => this.model.findOne({ _id: id }).exec();
+  findOneByIdOrThrow = (id: string) => this.model.findById(id).orFail(this.orFailNotFound).exec();
 
-  findOneByIdOrThrow = (id: string) => this.findOneById(id).then(this.orThrow);
+  findOneByEmailOrThrow = (email: string) =>
+    this.model.findOne({ email: email, deletedAt: null }).orFail(this.orFailNotFound).exec();
 
-  findOneByEmail = (email: string): Promise<UserDocument | null> =>
-    this.model.findOne({ email: email.toLowerCase() }).exec();
-
-  findOneByEmailOrThrow = (email: string) => this.findOneByEmail(email).then(this.orThrow);
+  userWithEmailExists = (email: string) => this.model.exists({ email: email, deletedAt: null }).exec();
 
   createUser(createUserDto: CreateUserDto) {
     const hashPassword = hashSync(createUserDto.password, 10);
 
     return this.model.create({
-      email: createUserDto.email.toLowerCase(),
+      email: createUserDto.email,
       firstname: createUserDto.firstname,
       lastname: createUserDto.lastname,
       password: hashPassword,
+      role: createUserDto.role,
     });
   }
 
-  deleteUser = (userToDelete: UserDocument) => this.model.deleteOne(userToDelete._id).exec();
+  deleteUser = (userToDelete: UserDocument) =>
+    this.model.findByIdAndUpdate(userToDelete._id, { deletedAt: new Date() }).exec();
 }

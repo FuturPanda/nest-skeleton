@@ -1,10 +1,11 @@
 import { ExtractJwt, Strategy } from 'passport-jwt';
 import { PassportStrategy } from '@nestjs/passport';
-import { ForbiddenException, Injectable } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { UsersRepository } from 'src/users/users.repository';
 import { Request } from 'express';
-import { EnvironmentVariables } from 'src/_utils/config';
+import { EnvironmentVariables } from '../../_utils/config/env.config';
+import JwtPayloadInterface from '../_utils/interfaces/jwt-payload.interface';
 
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy) {
@@ -20,13 +21,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     });
   }
 
-  async validate(request: Request, payload: any) {
-    const user = await this.usersRepository.findOneByEmail(payload.email);
-
-    if (!user) {
-      throw new ForbiddenException('USER_DOES_NOT_EXIST');
-    }
-
-    return user;
+  validate(request: Request, payload: JwtPayloadInterface) {
+    return this.usersRepository.findOneByIdOrThrow(payload.id);
   }
 }

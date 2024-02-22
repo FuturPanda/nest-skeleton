@@ -7,7 +7,8 @@ import { UsersService } from './users.service';
 import { UserExistsRule } from './_utils/user-exist.rule';
 import { JwtModule } from '@nestjs/jwt';
 import { ConfigModule, ConfigService } from '@nestjs/config';
-import { EnvironmentVariables } from 'src/_utils/config';
+import { EnvironmentVariables } from '../_utils/config/env.config';
+import { UsersMapper } from './users.mapper';
 
 @Module({
   imports: [
@@ -22,7 +23,7 @@ import { EnvironmentVariables } from 'src/_utils/config';
     }),
     forwardRef(() => JwtModule),
   ],
-  providers: [UsersService, UsersRepository, UserExistsRule],
+  providers: [UsersService, UsersRepository, UsersMapper, UserExistsRule],
   controllers: [UsersController],
   exports: [UsersService, UsersRepository],
 })

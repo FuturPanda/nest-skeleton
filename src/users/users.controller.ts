@@ -1,15 +1,12 @@
-import { Controller, Delete, Get, Param } from '@nestjs/common';
-import { ApiOkResponse, ApiOperation, ApiParam, ApiTags } from '@nestjs/swagger';
+import { Controller, Delete, Get, HttpCode, Param } from '@nestjs/common';
+import { ApiNoContentResponse, ApiOperation, ApiParam, ApiTags } from '@nestjs/swagger';
 import { UsersService } from './users.service';
 import { Protect } from '../auth/_utils/decorator/protect.decorator';
-import { User } from './_utils/decorator/user.decorator';
 import { UserDocument } from './users.schema';
 
-import { GetUserDto } from './_utils/dto/response/get-user.dto';
-
-import { GetMeDto } from './_utils/dto/response/get-me.dto';
 import { UserByIdPipe } from './_utils/user-by-id.pipe';
 import { UserRoleEnum } from './_utils/user-role.enum';
+import { ConnectedUser } from './_utils/decorator/connecter-user.decorator';
 
 @ApiTags('Users')
 @Controller('users')
@@ -18,31 +15,26 @@ export class UsersController {
 
   @Protect()
   @Get('me')
-  @ApiOperation({
-    summary: "Récupére les informations de l'utilisateur connecter.",
-  })
-  @ApiOkResponse({ description: 'SUCCESS', type: GetMeDto })
-  getCurrentUser(@User() user: UserDocument) {
-    return this.usersService.getCurrentUser(user);
+  @ApiOperation({ summary: "Get the current user's information." })
+  getCurrentUser(@ConnectedUser() user: UserDocument) {
+    return this.usersService.getUser(user);
   }
 
-  @Protect()
+  @Protect(UserRoleEnum.ADMIN)
   @Get(':userId')
-  @ApiOperation({
-    summary: "Récupére les informations d'un utilisateur avec son Id.",
-  })
   @ApiParam({ type: 'string', name: 'userId' })
-  @ApiOkResponse({ description: 'SUCCESS', type: GetUserDto })
+  @ApiOperation({ summary: "Get a user's information by its ID." })
   getUserById(@Param('userId', UserByIdPipe) user: UserDocument) {
     return this.usersService.getUser(user);
   }
 
   @Protect(UserRoleEnum.ADMIN)
   @Delete(':userId')
-  @ApiOperation({ summary: 'Supprime un utilisateur.' })
+  @HttpCode(204)
   @ApiParam({ type: 'string', name: 'userId' })
-  @ApiOkResponse({ description: 'SUCCESS', type: GetUserDto })
-  deleteUser(@Param('userId', UserByIdPipe) userToDelete: UserDocument) {
-    return this.usersService.deleteUser(userToDelete);
+  @ApiOperation({ summary: "Delete a user's account by its ID." })
+  @ApiNoContentResponse({ description: 'User deleted.' })
+  deleteUser(@Param('userId', UserByIdPipe) user: UserDocument) {
+    return this.usersService.deleteUser(user);
   }
 }
