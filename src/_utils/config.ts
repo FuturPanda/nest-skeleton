@@ -9,6 +9,15 @@ export class EnvironmentVariables {
 
   @IsString()
   JWT_SECRET: string = 'mY-SUp3r-S3cr3t[JwT]*T0k3n';
+
+  @IsString()
+  JWT_EXPIRATION: string = '7d';
+
+  @IsString()
+  MONGODB_URL: string = 'mongodb://127.0.0.1:27017';
+
+  @IsString()
+  MONGODB_DBNAME: string = 'nest-skeleton';
 }
 
 export function validateEnv(config: Record<string, unknown>) {
