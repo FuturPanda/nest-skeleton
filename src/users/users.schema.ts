@@ -18,6 +18,12 @@ export class User {
   @Prop({ required: true })
   password: string;
 
+  @Prop({ type: String, default: null })
+  recoveryToken: string | null;
+
+  @Prop({ type: Date, default: null })
+  recoveryTokenExpires: Date | null;
+
   @Prop({ enum: UserRoleEnum, default: UserRoleEnum.USER })
   role: UserRoleEnum;
 

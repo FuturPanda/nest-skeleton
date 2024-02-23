@@ -6,6 +6,7 @@ import { UsersModule } from './users/users.module';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { MongooseModule } from '@nestjs/mongoose';
 import { EnvironmentVariables, validateEnv } from './_utils/config/env.config';
+import { NodemailerModule } from './nodemailer/nodemailer.module';
 
 @Module({
   imports: [
@@ -13,13 +14,13 @@ import { EnvironmentVariables, validateEnv } from './_utils/config/env.config';
     MongooseModule.forRootAsync({
       imports: [ConfigModule],
       inject: [ConfigService],
-      useFactory: async (configService: ConfigService<EnvironmentVariables, true>) => ({
+      useFactory: (configService: ConfigService<EnvironmentVariables, true>) => ({
         uri: configService.get('MONGODB_URL'),
-        dbName: configService.get('MONGODB_DBNAME'),
       }),
     }),
     AuthModule,
     UsersModule,
+    NodemailerModule,
   ],
   controllers: [AppController],
   providers: [AppService],

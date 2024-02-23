@@ -7,6 +7,7 @@ import { JwtStrategy } from './strategy/jwt.strategy';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { UsersModule } from 'src/users/users.module';
 import { EnvironmentVariables } from '../_utils/config/env.config';
+import { NodemailerModule } from '../nodemailer/nodemailer.module';
 
 @Module({
   imports: [
@@ -20,6 +21,7 @@ import { EnvironmentVariables } from '../_utils/config/env.config';
         signOptions: { expiresIn: configService.get('JWT_EXPIRATION') },
       }),
     }),
+    NodemailerModule,
   ],
   providers: [AuthService, JwtStrategy],
   exports: [AuthService],
