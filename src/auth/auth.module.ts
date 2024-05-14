@@ -8,6 +8,7 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { UsersModule } from 'src/users/users.module';
 import { EnvironmentVariables } from '../_utils/config/env.config';
 import { NodemailerModule } from '../nodemailer/nodemailer.module';
+import { EncryptionModule } from '../encryption/encryption.module';
 
 @Module({
   imports: [
@@ -22,6 +23,7 @@ import { NodemailerModule } from '../nodemailer/nodemailer.module';
       }),
     }),
     NodemailerModule,
+    EncryptionModule,
   ],
   providers: [AuthService, JwtStrategy],
   exports: [AuthService],

@@ -2,16 +2,16 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
 import { User, UserDocument } from './users.schema';
-import { hashSync } from 'bcrypt';
 import { CreateUserDto } from './_utils/dto/request/create-user.dto';
 import { randomStringGenerator } from '@nestjs/common/utils/random-string-generator.util';
 import dayjs from 'dayjs';
+import { EncryptionService } from 'src/encryption/encryption.service';
 
 @Injectable()
 export class UsersRepository {
   private readonly orFailNotFound = new NotFoundException('User not found');
 
-  constructor(@InjectModel(User.name) private model: Model<UserDocument>) {}
+  constructor(@InjectModel(User.name) private model: Model<UserDocument>, private readonly encryptionService: EncryptionService) {}
 
   findOneById = (id: string) => this.model.findById(id).exec();
 
@@ -28,7 +28,7 @@ export class UsersRepository {
 
   updatePasswordById = (id: Types.ObjectId, password: string) =>
     this.model
-      .findByIdAndUpdate(id, { password: hashSync(password, 10), recoveryToken: null, recoveryTokenExpires: null })
+      .findByIdAndUpdate(id, { password: this.encryptionService.encrypt(password), recoveryToken: null, recoveryTokenExpires: null })
       .exec();
 
   userWithEmailExists = (email: string) => this.model.exists({ email: email, deletedAt: null }).exec();
@@ -44,7 +44,7 @@ export class UsersRepository {
       .exec();
 
   createUser(createUserDto: CreateUserDto) {
-    const hashPassword = hashSync(createUserDto.password, 10);
+    const hashPassword = this.encryptionService.encrypt(createUserDto.password);
 
     return this.model.create({
       email: createUserDto.email,
