@@ -58,16 +58,22 @@ export class EncryptionService {
         const hash = new this.currentEncrypter().encrypt(password)
         return `{${encrypter}}${hash}`
     }
-
     compare(password: string, hash: string): PasswordStatus {
-        hash = hash.substring(1)
-        const sep = hash.indexOf('}')
+        const separator = hash.indexOf('}')
+        if (hash.at(0)!=='{' || separator===-1) throw new Error('Hash syntax error')
 
-        const encryption = hash.substring(0,sep)
-        hash = hash.substring(sep+1)
+        const encryption = hash.substring(1, separator)
+        hash = hash.substring(separator + 1)
+
+        console.log(`${encryption}: ${hash}`)
+
+        if (!this.encrypters.get(encryption))
+            throw new Error('Bad encrypter name')
+
+        const encrypter = this.encrypters.get(encryption)
 
         return {
-            isPassword: this.encrypters.get(encryption)?.compare(password, hash) ?? false,
+            isPassword: encrypter!.compare(password, hash),
             isEncryptionChanged: encryption != this.currentEncrypter.getName()
         }
     }
