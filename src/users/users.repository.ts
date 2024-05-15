@@ -11,7 +11,10 @@ import { EncryptionService } from 'src/encryption/encryption.service';
 export class UsersRepository {
   private readonly orFailNotFound = new NotFoundException('User not found');
 
-  constructor(@InjectModel(User.name) private model: Model<UserDocument>, private readonly encryptionService: EncryptionService) {}
+  constructor(
+    @InjectModel(User.name) private model: Model<UserDocument>,
+    private readonly encryptionService: EncryptionService,
+  ) {}
 
   findOneById = (id: string) => this.model.findById(id).exec();
 
@@ -28,7 +31,11 @@ export class UsersRepository {
 
   updatePasswordById = (id: Types.ObjectId, password: string) =>
     this.model
-      .findByIdAndUpdate(id, { password: this.encryptionService.encrypt(password), recoveryToken: null, recoveryTokenExpires: null })
+      .findByIdAndUpdate(id, {
+        password: this.encryptionService.encrypt(password),
+        recoveryToken: null,
+        recoveryTokenExpires: null,
+      })
       .exec();
 
   userWithEmailExists = (email: string) => this.model.exists({ email: email, deletedAt: null }).exec();

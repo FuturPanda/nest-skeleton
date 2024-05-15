@@ -1,79 +1,57 @@
-import * as bcrypt from 'bcrypt'
+import { Injectable, InternalServerErrorException } from '@nestjs/common';
 
-abstract class Encrypter {
-    abstract encrypt(password: string): string
-    abstract compare(password: string, hash: string): boolean
-
-    public static getName(): string {
-        return this.name.toLowerCase()
-    }
-}
-
-class Noop extends Encrypter {
-    encrypt(password: string): string{
-        return password
-    }
-    
-    compare(password: string, hash: string): boolean {
-        return password === hash
-    }
-}
-
-class Bcrypt extends Encrypter {
-    encrypt(password: string): string{
-        return bcrypt.hashSync(password, 10)
-    }
-
-    compare(password: string, hash: string): boolean {
-        return bcrypt.compareSync(password, hash)
-    }
-}
+import { Encrypter } from './encryptors/template.encrypter';
+import { BcryptEncrypter } from './encryptors/bcrypt.encrypter';
+import { NoopEncrypter } from './encryptors/noop.encrypter';
 
 interface PasswordStatus {
-    isPassword: boolean,
-    isEncryptionChanged: boolean,
+  isPasswordCorrect: boolean;
+  isEncryptionChanged: boolean;
 }
 
+@Injectable()
 export class EncryptionService {
-    private currentEncrypter
+  private currentEncrypter: Encrypter;
 
-    private encrypters: Map<string, Encrypter>
+  private readonly initEncryptors = [NoopEncrypter, BcryptEncrypter];
 
-    constructor() {
-        this.currentEncrypter = Bcrypt
+  private readonly encryptors: Map<string, Encrypter>;
 
-        this.encrypters = new Map(
-            [
-                Noop,
-                Bcrypt,
-            ].map((encrypter) =>[encrypter.getName(), new encrypter()])
-        )
+  constructor() {
+    const initEncryptors = this.initEncryptors.map((encrypter) => new encrypter());
+    const encryptorsSet = new Set(initEncryptors.map((encrypter) => encrypter.name));
 
-        if (!this.encrypters.has(this.currentEncrypter.getName()))
-            throw new Error('Current encrypter must appear in encrypters.')
-    }
+    if (encryptorsSet.size < initEncryptors.length)
+      throw new InternalServerErrorException('Encrypter error: Encryptors must have different names');
 
-    encrypt(password: string): string {
-        const encrypter = this.currentEncrypter.getName()
-        const hash = new this.currentEncrypter().encrypt(password)
-        return `{${encrypter}}${hash}`
-    }
-    compare(password: string, hash: string): PasswordStatus {
-        const separator = hash.indexOf('}')
+    this.encryptors = new Map(initEncryptors.map((encrypter) => [encrypter.name, encrypter]));
+    this.currentEncrypter = [...this.encryptors.values()].reduce((acc, level) =>
+      level.securityLevel > acc.securityLevel ? level : acc,
+    );
+  }
 
-        if (hash.at(0)!=='{' || separator===-1) throw new Error('Hash syntax error')
+  encrypt(password: string): string {
+    const encrypter = this.currentEncrypter.name;
+    const hash = this.currentEncrypter.encrypt(password);
+    return `{${encrypter}}${hash}`;
+  }
 
-        const encryption = hash.substring(1, separator)
-        hash = hash.substring(separator + 1)
+  compare(password: string, hash: string): PasswordStatus {
+    const separator = hash.indexOf('}');
 
-        if (!this.encrypters.get(encryption))
-            throw new Error('Bad encrypter name')
+    if (hash.at(0) !== '{' || separator === -1)
+      throw new InternalServerErrorException('Encrypter error: Hash syntax error');
 
-        const encrypter = this.encrypters.get(encryption)
+    const encryption = hash.substring(1, separator);
+    hash = hash.substring(separator + 1);
 
-        return {
-            isPassword: encrypter!.compare(password, hash),
-            isEncryptionChanged: encryption != this.currentEncrypter.getName()
-        }
-    }
+    const encrypter = this.encryptors.get(encryption);
+
+    if (!encrypter) throw new InternalServerErrorException('Encrypter error: Bad encrypter name');
+
+    return {
+      isPasswordCorrect: encrypter.compare(password, hash),
+      isEncryptionChanged: encryption != this.currentEncrypter.name,
+    };
+  }
 }

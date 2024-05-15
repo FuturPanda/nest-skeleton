@@ -22,18 +22,14 @@ export class AuthService {
     private readonly encryptionService: EncryptionService,
   ) {}
 
-  private throwWrongCredentials(){
-    throw new UnauthorizedException('WRONG_CREDENTIALS')
-  }
-
   async validateUser(email: string, pass: string): Promise<UserDocument> {
     const user = await this.usersRepository.findOneByEmailOrThrow(email);
-    if (!user) this.throwWrongCredentials()
 
-    const passwordStatus = this.encryptionService.compare(pass, user.password)
-    if (!passwordStatus.isPassword) this.throwWrongCredentials()
-    if (passwordStatus.isEncryptionChanged)
-      this.usersRepository.updatePasswordById(user._id, pass)
+    const passwordStatus = this.encryptionService.compare(pass, user.password);
+    if (!passwordStatus.isPasswordCorrect) throw new UnauthorizedException('WRONG_CREDENTIALS');
+    if (passwordStatus.isEncryptionChanged) {
+      await this.usersRepository.updatePasswordById(user._id, pass);
+    }
 
     return user;
   }
