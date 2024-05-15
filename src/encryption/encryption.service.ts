@@ -15,11 +15,11 @@ class Noop extends Encrypter {
     }
     
     compare(password: string, hash: string): boolean {
-        return password===hash
+        return password === hash
     }
 }
 
-class Bcrypt extends Encrypter{
+class Bcrypt extends Encrypter {
     encrypt(password: string): string{
         return bcrypt.hashSync(password, 10)
     }
@@ -60,12 +60,11 @@ export class EncryptionService {
     }
     compare(password: string, hash: string): PasswordStatus {
         const separator = hash.indexOf('}')
+
         if (hash.at(0)!=='{' || separator===-1) throw new Error('Hash syntax error')
 
         const encryption = hash.substring(1, separator)
         hash = hash.substring(separator + 1)
-
-        console.log(`${encryption}: ${hash}`)
 
         if (!this.encrypters.get(encryption))
             throw new Error('Bad encrypter name')
