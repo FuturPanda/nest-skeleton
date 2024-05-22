@@ -1,6 +1,5 @@
 import { BadRequestException, Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
-import { compareSync } from 'bcrypt';
 import { LoginDto } from './_utils/dto/request/login.dto';
 
 import { UsersRepository } from 'src/users/users.repository';
@@ -11,6 +10,7 @@ import JwtPayloadInterface from './_utils/interfaces/jwt-payload.interface';
 import { RecoverAccountPasswordDto } from './_utils/dto/request/recover-account-password.dto';
 import { NodemailerService } from '../nodemailer/nodemailer.service';
 import { ConfirmRecoverAccountPasswordDto } from './_utils/dto/request/confirm-recover-account-password.dto';
+import { EncryptionService } from '../encryption/encryption.service';
 
 @Injectable()
 export class AuthService {
@@ -19,11 +19,18 @@ export class AuthService {
     private usersService: UsersService,
     private jwtService: JwtService,
     private nodemailerService: NodemailerService,
+    private readonly encryptionService: EncryptionService,
   ) {}
 
   async validateUser(email: string, pass: string): Promise<UserDocument> {
     const user = await this.usersRepository.findOneByEmailOrThrow(email);
-    if (!user || !compareSync(pass, user.password)) throw new UnauthorizedException('WRONG_CREDENTIALS');
+
+    const passwordStatus = this.encryptionService.compare(pass, user.password);
+    if (!passwordStatus.isPasswordCorrect) throw new UnauthorizedException('WRONG_CREDENTIALS');
+    if (passwordStatus.isEncryptionChanged) {
+      await this.usersRepository.updatePasswordById(user._id, pass);
+    }
+
     return user;
   }
 

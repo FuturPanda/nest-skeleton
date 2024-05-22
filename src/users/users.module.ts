@@ -9,6 +9,7 @@ import { JwtModule } from '@nestjs/jwt';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { EnvironmentVariables } from '../_utils/config/env.config';
 import { UsersMapper } from './users.mapper';
+import { EncryptionModule } from 'src/encryption/encryption.module';
 
 @Module({
   imports: [
@@ -22,6 +23,7 @@ import { UsersMapper } from './users.mapper';
       }),
     }),
     forwardRef(() => JwtModule),
+    EncryptionModule,
   ],
   providers: [UsersService, UsersRepository, UsersMapper, UserExistsRule],
   controllers: [UsersController],
