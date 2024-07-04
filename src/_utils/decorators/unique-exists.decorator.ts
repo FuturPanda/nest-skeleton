@@ -16,7 +16,7 @@ export class UniqueExistsConstraint implements ValidatorConstraintInterface {
 
   async validate(value: any, args: ValidationArguments) {
     const [entity, validationOptions, property, flag] = args.constraints;
-    const options = validationOptions || {};
+    const options: UniqueExistsValidationOptions = validationOptions || {};
 
     if (options.property === '_id' || (property === '_id' && !isValidObjectId(value)))
       throw new ConflictException('Invalid ObjectId');

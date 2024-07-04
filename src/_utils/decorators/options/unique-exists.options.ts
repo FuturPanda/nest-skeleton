@@ -1,12 +1,6 @@
-import { ValidationArguments, ValidationOptions } from 'class-validator';
+import { ValidationOptions } from 'class-validator';
 
-export class UniqueExistsValidationOptions implements ValidationOptions {
+export interface UniqueExistsValidationOptions extends ValidationOptions {
   property?: string | undefined;
   includeDeleted?: boolean | undefined;
-  caseSensitive?: boolean | undefined;
-  each?: boolean | undefined;
-  message?: string | ((validationArguments: ValidationArguments) => string) | undefined;
-  groups?: string[] | undefined;
-  always?: boolean | undefined;
-  context?: any;
 }
