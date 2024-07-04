@@ -14,9 +14,9 @@ import { UniqueExistsValidationOptions } from './options/unique-exists.options';
 export class UniqueExistsConstraint implements ValidatorConstraintInterface {
   constructor(@InjectConnection() private readonly connection: Connection) {}
 
-  async validate(value: any, args: ValidationArguments) {
+  async validate<T>(value: any, args: ValidationArguments) {
     const [entity, validationOptions, property, flag] = args.constraints;
-    const options: UniqueExistsValidationOptions = validationOptions || {};
+    const options: UniqueExistsValidationOptions<T> = validationOptions || {};
 
     if (options.property === '_id' || (property === '_id' && !isValidObjectId(value)))
       throw new ConflictException('Invalid ObjectId');
@@ -35,10 +35,31 @@ export class UniqueExistsConstraint implements ValidatorConstraintInterface {
   }
 }
 
-export function IsUnique(entity: string, validationOptions?: UniqueExistsValidationOptions, flag: boolean = false) {
+export function IsUnique<T>(
+  entity: ClassType<T>,
+  validationOptions?: UniqueExistsValidationOptions<T>,
+  flag: boolean = false,
+) {
   return (object: any, propertyName: string) => {
     registerDecorator({
       name: 'isUnique',
+      target: object.constructor,
+      propertyName,
+      options: validationOptions,
+      constraints: [entity.name, validationOptions, propertyName, flag],
+      validator: UniqueExistsConstraint,
+    });
+  };
+}
+
+export function IsExisting<T>(
+  entity: ClassType<T>,
+  validationOptions?: UniqueExistsValidationOptions<T>,
+  flag: boolean = true,
+) {
+  return (object: any, propertyName: string) => {
+    registerDecorator({
+      name: 'isExisting',
       target: object.constructor,
       propertyName,
       options: validationOptions,
@@ -48,15 +69,4 @@ export function IsUnique(entity: string, validationOptions?: UniqueExistsValidat
   };
 }
 
-export function IsExisting(entity: string, validationOptions?: UniqueExistsValidationOptions, flag: boolean = true) {
-  return (object: any, propertyName: string) => {
-    registerDecorator({
-      name: 'isUnique',
-      target: object.constructor,
-      propertyName,
-      options: validationOptions,
-      constraints: [entity, validationOptions, propertyName, flag],
-      validator: UniqueExistsConstraint,
-    });
-  };
-}
+export type ClassType<T> = new (...args: any[]) => T;
