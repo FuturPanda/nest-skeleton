@@ -11,11 +11,8 @@ export class UsersService {
     private readonly usersMapper: UsersMapper,
   ) {}
 
-  async createUser(createUserDto: CreateUserDto) {
-    const createdUser = await this.usersRepository.createUser(createUserDto);
-
-    return this.usersMapper.toGetUserDto(createdUser);
-  }
+  createUser = (createUserDto: CreateUserDto) =>
+    this.usersRepository.createUser(createUserDto).then(this.usersMapper.toGetUserDto);
 
   getUser(user: UserDocument) {
     return this.usersMapper.toGetUserDto(user);

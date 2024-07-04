@@ -2,7 +2,6 @@ import { BadRequestException, Injectable, UnauthorizedException } from '@nestjs/
 import { JwtService } from '@nestjs/jwt';
 import { LoginDto } from './_utils/dto/request/login.dto';
 
-import { CreateUserDto } from 'src/users/_utils/dto/request/create-user.dto';
 import { UsersRepository } from 'src/users/users.repository';
 import { UserDocument } from 'src/users/users.schema';
 import { UsersService } from 'src/users/users.service';
@@ -34,14 +33,10 @@ export class AuthService {
     return user;
   }
 
-  async register(createUserDto: CreateUserDto) {
-    return this.usersService.createUser(createUserDto);
-  }
-
   async login(login: LoginDto) {
     const user = await this.validateUser(login.email, login.password);
 
-    const payload: JwtPayloadInterface = { email: user.email, id: user._id, role: user.role };
+    const payload: JwtPayloadInterface = { email: user.email, id: user._id.toString(), role: user.role };
     return { accessToken: this.jwtService.sign(payload), user: this.usersService.getUser(user) };
   }
 

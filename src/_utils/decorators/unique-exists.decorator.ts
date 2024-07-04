@@ -35,35 +35,27 @@ export class UniqueExistsConstraint implements ValidatorConstraintInterface {
   }
 }
 
-export function IsUnique<T>(
-  entity: ClassType<T>,
-  validationOptions?: UniqueExistsValidationOptions<T>,
-  flag: boolean = false,
-) {
+export function IsUnique<T>(entity: ClassType<T>, validationOptions?: UniqueExistsValidationOptions<T>) {
   return (object: any, propertyName: string) => {
     registerDecorator({
       name: 'isUnique',
       target: object.constructor,
       propertyName,
       options: validationOptions,
-      constraints: [entity.name, validationOptions, propertyName, flag],
+      constraints: [entity.name, validationOptions, propertyName, false],
       validator: UniqueExistsConstraint,
     });
   };
 }
 
-export function IsExisting<T>(
-  entity: ClassType<T>,
-  validationOptions?: UniqueExistsValidationOptions<T>,
-  flag: boolean = true,
-) {
+export function IsExisting<T>(entity: ClassType<T>, validationOptions?: UniqueExistsValidationOptions<T>) {
   return (object: any, propertyName: string) => {
     registerDecorator({
       name: 'isExisting',
       target: object.constructor,
       propertyName,
       options: validationOptions,
-      constraints: [entity, validationOptions, propertyName, flag],
+      constraints: [entity, validationOptions, propertyName, true],
       validator: UniqueExistsConstraint,
     });
   };

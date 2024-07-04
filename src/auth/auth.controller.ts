@@ -1,20 +1,24 @@
 import { Body, Controller, HttpCode, Post } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
-import { AuthService } from './auth.service';
-import { LoginDto } from './_utils/dto/request/login.dto';
 import { CreateUserDto } from 'src/users/_utils/dto/request/create-user.dto';
-import { RecoverAccountPasswordDto } from './_utils/dto/request/recover-account-password.dto';
+import { UsersService } from 'src/users/users.service';
 import { ConfirmRecoverAccountPasswordDto } from './_utils/dto/request/confirm-recover-account-password.dto';
+import { LoginDto } from './_utils/dto/request/login.dto';
+import { RecoverAccountPasswordDto } from './_utils/dto/request/recover-account-password.dto';
+import { AuthService } from './auth.service';
 
 @ApiTags('Auth')
 @Controller('auth')
 export class AuthController {
-  constructor(private authService: AuthService) {}
+  constructor(
+    private authService: AuthService,
+    private readonly usersService: UsersService,
+  ) {}
 
   @Post('register')
   @ApiOperation({ summary: 'Register user.' })
   register(@Body() body: CreateUserDto) {
-    return this.authService.register(body);
+    return this.usersService.createUser(body);
   }
 
   @Post('login')
