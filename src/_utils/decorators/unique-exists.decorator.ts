@@ -2,12 +2,12 @@ import { ConflictException, Injectable } from '@nestjs/common';
 import { InjectConnection } from '@nestjs/mongoose';
 import {
   ValidationArguments,
-  ValidationOptions,
   ValidatorConstraint,
   ValidatorConstraintInterface,
   registerDecorator,
 } from 'class-validator';
-import { Connection, isValidObjectId } from 'mongoose';
+import { Connection, FilterQuery, isValidObjectId } from 'mongoose';
+import { UniqueExistsValidationOptions } from './options/unique-exists.options';
 
 @ValidatorConstraint({ async: true })
 @Injectable()
@@ -15,52 +15,47 @@ export class UniqueExistsConstraint implements ValidatorConstraintInterface {
   constructor(@InjectConnection() private readonly connection: Connection) {}
 
   async validate(value: any, args: ValidationArguments) {
-    const [entity, column, flag] = args.constraints;
+    const [entity, validationOptions, property, flag] = args.constraints;
+    const options = validationOptions || {};
 
-    if (column === '_id' && !isValidObjectId(value)) throw new ConflictException('Invalid ObjectId');
+    if (options.property === '_id' || (property === '_id' && !isValidObjectId(value)))
+      throw new ConflictException('Invalid ObjectId');
 
     const repository = this.connection.model(entity);
-    const result = await repository.findOne({ [column]: value }).exec();
+    const query: FilterQuery<any> = { [options.property || property]: value };
+    if (!options.includeDeleted) query.deletedAt = null;
+
+    const result = await repository.findOne(query).exec();
 
     return flag ? !!result : !result;
   }
 
   defaultMessage(args: ValidationArguments) {
-    return `${args.constraints[1]} '${args.value}' ${args.constraints[2] ? 'does not exist' : 'already exists'}`;
+    return `${args.property} '${args.value}' ${args.constraints[3] ? 'does not exist' : 'already exists'}`;
   }
 }
 
-export function IsUnique(
-  entity: string,
-  property: string,
-  validationOptions?: ValidationOptions,
-  flag: boolean = false,
-) {
+export function IsUnique(entity: string, validationOptions?: UniqueExistsValidationOptions, flag: boolean = false) {
   return (object: any, propertyName: string) => {
     registerDecorator({
       name: 'isUnique',
       target: object.constructor,
       propertyName,
       options: validationOptions,
-      constraints: [entity, property, flag],
+      constraints: [entity, validationOptions, propertyName, flag],
       validator: UniqueExistsConstraint,
     });
   };
 }
 
-export function IsExisting(
-  entity: string,
-  property: string,
-  validationOptions?: ValidationOptions,
-  flag: boolean = true,
-) {
+export function IsExisting(entity: string, validationOptions?: UniqueExistsValidationOptions, flag: boolean = true) {
   return (object: any, propertyName: string) => {
     registerDecorator({
       name: 'isUnique',
       target: object.constructor,
       propertyName,
       options: validationOptions,
-      constraints: [entity, property, flag],
+      constraints: [entity, validationOptions, propertyName, flag],
       validator: UniqueExistsConstraint,
     });
   };

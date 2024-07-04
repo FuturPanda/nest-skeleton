@@ -1,9 +1,8 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
-import { UsersRepository } from './users.repository';
-
-import { UserDocument } from './users.schema';
-import { UsersMapper } from './users.mapper';
+import { Injectable } from '@nestjs/common';
 import { CreateUserDto } from './_utils/dto/request/create-user.dto';
+import { UsersMapper } from './users.mapper';
+import { UsersRepository } from './users.repository';
+import { UserDocument } from './users.schema';
 
 @Injectable()
 export class UsersService {
@@ -13,9 +12,6 @@ export class UsersService {
   ) {}
 
   async createUser(createUserDto: CreateUserDto) {
-    const userWithEmailExist = await this.usersRepository.userWithEmailExists(createUserDto.email);
-    if (userWithEmailExist) throw new BadRequestException('EMAIL_ALREADY_EXISTS');
-
     const createdUser = await this.usersRepository.createUser(createUserDto);
 
     return this.usersMapper.toGetUserDto(createdUser);

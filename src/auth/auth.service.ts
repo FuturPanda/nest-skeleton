@@ -2,15 +2,15 @@ import { BadRequestException, Injectable, UnauthorizedException } from '@nestjs/
 import { JwtService } from '@nestjs/jwt';
 import { LoginDto } from './_utils/dto/request/login.dto';
 
+import { CreateUserDto } from 'src/users/_utils/dto/request/create-user.dto';
 import { UsersRepository } from 'src/users/users.repository';
 import { UserDocument } from 'src/users/users.schema';
 import { UsersService } from 'src/users/users.service';
-import { CreateUserDto } from 'src/users/_utils/dto/request/create-user.dto';
-import JwtPayloadInterface from './_utils/interfaces/jwt-payload.interface';
-import { RecoverAccountPasswordDto } from './_utils/dto/request/recover-account-password.dto';
+import { EncryptionService } from '../encryption/encryption.service';
 import { NodemailerService } from '../nodemailer/nodemailer.service';
 import { ConfirmRecoverAccountPasswordDto } from './_utils/dto/request/confirm-recover-account-password.dto';
-import { EncryptionService } from '../encryption/encryption.service';
+import { RecoverAccountPasswordDto } from './_utils/dto/request/recover-account-password.dto';
+import JwtPayloadInterface from './_utils/interfaces/jwt-payload.interface';
 
 @Injectable()
 export class AuthService {
@@ -35,9 +35,6 @@ export class AuthService {
   }
 
   async register(createUserDto: CreateUserDto) {
-    const userWithEmailExist = await this.usersRepository.userWithEmailExists(createUserDto.email);
-    if (userWithEmailExist) throw new BadRequestException('EMAIL_ALREADY_EXISTS');
-
     return this.usersService.createUser(createUserDto);
   }
 
