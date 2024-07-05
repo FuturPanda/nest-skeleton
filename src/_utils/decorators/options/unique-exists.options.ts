@@ -1,6 +1,10 @@
 import { ValidationOptions } from 'class-validator';
+import { FilterQuery } from 'mongoose';
 
-export interface UniqueExistsValidationOptions<T> extends ValidationOptions {
+export interface CustomValidationOptions<T> {
   property?: keyof T | '_id' | undefined;
-  includeDeleted?: boolean | undefined;
+  queries?: FilterQuery<T> | undefined;
+  excludeDeleted?: boolean | undefined;
 }
+
+export type UniqueExistsValidationOptions<T> = CustomValidationOptions<T> & ValidationOptions;

@@ -1,26 +1,34 @@
 import { BadRequestException, Injectable, PipeTransform, Scope, Type } from '@nestjs/common';
 import { ModuleRef } from '@nestjs/core';
 import { getModelToken } from '@nestjs/mongoose';
-import { Model, isValidObjectId } from 'mongoose';
+import { FilterQuery, Model, isValidObjectId } from 'mongoose';
+import { CustomValidationOptions } from './decorators/options/unique-exists.options';
+import { ClassType } from './decorators/unique-exists.decorator';
 
-export function getDocumentByIdPipe(model: string | Type<any>): Type<PipeTransform> {
+export function getDocumentByIdPipe<T>(
+  model: ClassType<T>,
+  validationOptions?: CustomValidationOptions<T>,
+): Type<PipeTransform> {
   @Injectable({ scope: Scope.REQUEST })
   class GetByIdDynamicPipe implements PipeTransform {
     constructor(private readonly moduleRef: ModuleRef) {}
 
-    async transform(id: string): Promise<any> {
-      if (!isValidObjectId(id)) {
+    async transform(id: string): Promise<T> {
+      if (!validationOptions?.property && !isValidObjectId(id)) {
         throw new BadRequestException('INVALID_MONGO_ID');
       }
 
-      const modelToken = getModelToken(typeof model === 'string' ? model : (model as any).name);
-      const modelInstance = this.moduleRef.get<Model<any>>(modelToken, {
+      const modelToken = getModelToken(model.name);
+      const modelInstance = this.moduleRef.get<Model<T>>(modelToken, {
         strict: false,
       });
 
-      const document = await modelInstance.findOne({ _id: id, deletedAt: null }).exec();
+      const query: FilterQuery<any> = { [validationOptions?.property ?? '_id']: id, ...validationOptions?.queries };
+      if (!validationOptions?.excludeDeleted) query.deletedAt = null;
+
+      const document = await modelInstance.findOne(query).exec();
       if (!document) {
-        throw new BadRequestException('DOCUMENT_NOT_FOUND');
+        throw new BadRequestException(`${model.name.toUpperCase()}_NOT_FOUND`);
       }
 
       return document;
