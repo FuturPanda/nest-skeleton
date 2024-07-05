@@ -8,7 +8,7 @@ import { UserRoleEnum } from '../../user-role.enum';
 export class CreateUserDto {
   @ApiProperty({ example: 'atiteux@dev-id.fr' })
   @IsEmail()
-  @IsUnique(User, { excludeDeleted: true, queries: { role: UserRoleEnum.ADMIN } })
+  @IsUnique(User, { excludeDeleted: false })
   email: string;
 
   @ApiProperty({ example: 'Test1234**' })
