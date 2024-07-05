@@ -24,7 +24,7 @@ export function getDocumentByIdPipe<T>(
       });
 
       const query: FilterQuery<any> = { [validationOptions?.property ?? '_id']: id, ...validationOptions?.queries };
-      if (!validationOptions?.excludeDeleted) query.deletedAt = null;
+      if (validationOptions?.excludeDeleted) query.deletedAt = null;
 
       const document = await modelInstance.findOne(query).exec();
       if (!document) {
