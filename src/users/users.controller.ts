@@ -35,7 +35,7 @@ export class UsersController {
   @ApiParam({ type: 'string', name: 'userId' })
   @ApiOperation({ summary: "Delete a user's account by its ID." })
   @ApiNoContentResponse({ description: 'User deleted.' })
-  deleteUser(@Param('userId', getDocumentByIdPipe(User, { property: '_id' })) user: UserDocument) {
+  deleteUser(@Param('userId', getDocumentByIdPipe(User)) user: UserDocument) {
     return this.usersService.deleteUser(user);
   }
 }
