@@ -1,12 +1,13 @@
 import { Controller, Delete, Get, HttpCode, Param } from '@nestjs/common';
 import { ApiNoContentResponse, ApiOperation, ApiParam, ApiTags } from '@nestjs/swagger';
-import { UsersService } from './users.service';
 import { Protect } from '../auth/_utils/decorator/protect.decorator';
-import { UserDocument } from './users.schema';
+import { User, UserDocument } from './users.schema';
+import { UsersService } from './users.service';
 
+import { getDocumentByIdPipe } from 'src/_utils/get-document-by-id.pipe';
+import { ConnectedUser } from './_utils/decorator/connecter-user.decorator';
 import { UserByIdPipe } from './_utils/user-by-id.pipe';
 import { UserRoleEnum } from './_utils/user-role.enum';
-import { ConnectedUser } from './_utils/decorator/connecter-user.decorator';
 
 @ApiTags('Users')
 @Controller('users')
@@ -34,7 +35,7 @@ export class UsersController {
   @ApiParam({ type: 'string', name: 'userId' })
   @ApiOperation({ summary: "Delete a user's account by its ID." })
   @ApiNoContentResponse({ description: 'User deleted.' })
-  deleteUser(@Param('userId', UserByIdPipe) user: UserDocument) {
+  deleteUser(@Param('userId', getDocumentByIdPipe(User)) user: UserDocument) {
     return this.usersService.deleteUser(user);
   }
 }

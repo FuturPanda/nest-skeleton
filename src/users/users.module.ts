@@ -1,15 +1,16 @@
 import { forwardRef, Module } from '@nestjs/common';
+import { ConfigModule, ConfigService } from '@nestjs/config';
+import { JwtModule } from '@nestjs/jwt';
 import { MongooseModule } from '@nestjs/mongoose';
+import { UniqueExistsConstraint } from 'src/_utils/decorators/unique-exists.decorator';
+import { EncryptionModule } from 'src/encryption/encryption.module';
+import { EnvironmentVariables } from '../_utils/config/env.config';
+import { UserExistsRule } from './_utils/user-exist.rule';
+import { UsersController } from './users.controller';
+import { UsersMapper } from './users.mapper';
 import { UsersRepository } from './users.repository';
 import { User, UserSchema } from './users.schema';
-import { UsersController } from './users.controller';
 import { UsersService } from './users.service';
-import { UserExistsRule } from './_utils/user-exist.rule';
-import { JwtModule } from '@nestjs/jwt';
-import { ConfigModule, ConfigService } from '@nestjs/config';
-import { EnvironmentVariables } from '../_utils/config/env.config';
-import { UsersMapper } from './users.mapper';
-import { EncryptionModule } from 'src/encryption/encryption.module';
 
 @Module({
   imports: [
@@ -25,7 +26,7 @@ import { EncryptionModule } from 'src/encryption/encryption.module';
     forwardRef(() => JwtModule),
     EncryptionModule,
   ],
-  providers: [UsersService, UsersRepository, UsersMapper, UserExistsRule],
+  providers: [UsersService, UsersRepository, UsersMapper, UserExistsRule, UniqueExistsConstraint],
   controllers: [UsersController],
   exports: [UsersService, UsersRepository],
 })
