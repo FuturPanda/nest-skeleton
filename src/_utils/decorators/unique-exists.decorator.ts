@@ -43,7 +43,7 @@ export function IsUnique<T>(entity: ClassType<T>, validationOptions?: UniqueExis
       target: object.constructor,
       propertyName,
       options: validationOptions,
-      constraints: [entity.name, validationOptions, propertyName, false],
+      constraints: [entity, validationOptions, propertyName, false],
       validator: UniqueExistsConstraint,
     });
   };
