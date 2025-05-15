@@ -18,7 +18,7 @@ export class UniqueExistsConstraint implements ValidatorConstraintInterface {
     const [entity, validationOptions, property, flag] = args.constraints;
     const options: UniqueExistsValidationOptions<T> = validationOptions || {};
 
-    if (options.property === '_id' || (property === '_id' && !isValidObjectId(value))) return false;
+    if ((options.property === '_id' || property === '_id') && !isValidObjectId(value)) return false;
 
     const repository = this.connection.model(entity);
     const query: FilterQuery<any> = { [options.property || property]: value, ...options.queries };
@@ -43,7 +43,7 @@ export function IsUnique<T>(entity: ClassType<T>, validationOptions?: UniqueExis
       target: object.constructor,
       propertyName,
       options: validationOptions,
-      constraints: [entity.name, validationOptions, propertyName, false],
+      constraints: [entity, validationOptions, propertyName, false],
       validator: UniqueExistsConstraint,
     });
   };
