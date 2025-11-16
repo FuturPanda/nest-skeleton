@@ -1,5 +1,5 @@
 {
-  "project": "my-app",
+  "project": "nest-skeleton",
   "container": {
     "host": "localhost",
     "port": 22,
